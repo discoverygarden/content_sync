@@ -2,6 +2,7 @@
 
 namespace Drupal\content_sync\Form;
 
+use Drupal\content_sync\ContentSyncManager;
 use Drupal\content_sync\ContentSyncManagerInterface;
 use Drupal\content_sync\Exporter\ContentExporterInterface;
 use Drupal\Core\Entity\ContentEntityInterface;
@@ -98,6 +99,10 @@ class ContentExportForm extends FormBase {
     foreach ($entity_type_definitions as $entity_type => $definition) {
       $reflection = new \ReflectionClass($definition->getClass());
       if ($reflection->implementsInterface(ContentEntityInterface::class)) {
+        if (!ContentSyncManager::isSupportedEntityType($definition)) {
+          $this->contentSyncManager->logUnsupportedEntityType($entity_type);
+          continue;
+        }
         $entities = $this->entityTypeManager->getStorage($entity_type)
           ->getQuery()
           ->accessCheck($access_check)
