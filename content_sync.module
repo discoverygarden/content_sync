@@ -6,7 +6,7 @@
 
 use Drupal\Core\Render\RenderContext;
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\Core\Entity\ContentEntityType;
+use Drupal\content_sync\ContentSyncManager;
 use Drupal\Core\Url;
 use Drupal\content_sync\Form\ContentExportTrait;
 use Drupal\content_sync\Form\ContentImportTrait;
@@ -203,6 +203,12 @@ function content_sync_get_content_directory($type) {
  * Keep the content snapshot table synced
  */
 function content_sync_entity_update(Drupal\Core\Entity\EntityInterface $entity){
+  // Entity types without UUIDs can't be identified in the snapshot; skip them
+  // quietly, as this runs on every save.
+  if (!ContentSyncManager::isSupportedEntityType($entity->getEntityType())) {
+    return;
+  }
+
   $renderer = \Drupal::service('renderer');
   $context = new RenderContext();
 
@@ -219,7 +225,7 @@ function content_sync_entity_update(Drupal\Core\Entity\EntityInterface $entity){
     //Validate that it is a Content Entity
     $entityTypeManager = \Drupal::entityTypeManager();
     $instances = $entityTypeManager->getDefinitions();
-    if (isset($instances[$entity_type]) && $instances[$entity_type] instanceof ContentEntityType) {
+    if (isset($instances[$entity_type])) {
       $entity = \Drupal::entityTypeManager()->getStorage($entity_type)
         ->load($entity_id);
       // Generate the YAML file.
@@ -249,6 +255,10 @@ function content_sync_entity_insert(Drupal\Core\Entity\EntityInterface $entity){
  * Keep the content snapshot table synced
  */
 function content_sync_entity_delete(Drupal\Core\Entity\EntityInterface $entity){
+  if (!ContentSyncManager::isSupportedEntityType($entity->getEntityType())) {
+    return;
+  }
+
   // Get submitted values
   $entity_type = $entity->getEntityTypeId();
   $entity_bundle = $entity->Bundle();
@@ -257,7 +267,7 @@ function content_sync_entity_delete(Drupal\Core\Entity\EntityInterface $entity){
   //Validate that it is a Content Entity
   $entityTypeManager = \Drupal::entityTypeManager();
   $instances = $entityTypeManager->getDefinitions();
-  if ( isset($instances[$entity_type]) && $instances[$entity_type] instanceof ContentEntityType ) {
+  if (isset($instances[$entity_type])) {
     // Update the data for diff
     $name = $entity_type . "." . $entity_bundle . "." . $entity_uuid;
     //Delete Data

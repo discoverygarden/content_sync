@@ -2,10 +2,10 @@
 
 namespace Drupal\content_sync\Form;
 
+use Drupal\content_sync\ContentSyncManager;
 use Drupal\content_sync\ContentSyncManagerInterface;
 use Drupal\Core\Archiver\ArchiveTar;
 use Drupal\content_sync\Content\ContentDatabaseStorage;
-use Drupal\Core\Entity\ContentEntityType;
 use Drupal\Core\Serialization\Yaml;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Url;
@@ -167,8 +167,10 @@ trait ContentExportTrait {
 
     //Validate that it is a Content Entity
     $instances = $this->getEntityTypeManager()->getDefinitions();
-    if (!(isset($instances[$entity_type]) && $instances[$entity_type] instanceof ContentEntityType)) {
-      $context['results']['errors'][] = $this->t('Entity type does not exist or it is not a content instance.') . $entity_type;
+    if (!ContentSyncManager::isSupportedEntityType($instances[$entity_type] ?? NULL)) {
+      $context['results']['errors'][] = $this->t('Entity type @type does not exist, is not a content entity type, or has no "uuid" entity key.', [
+        '@type' => $entity_type,
+      ]);
     }
     else {
       if (isset($item['entity_uuid'])){

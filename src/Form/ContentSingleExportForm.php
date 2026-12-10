@@ -2,13 +2,13 @@
 
 namespace Drupal\content_sync\Form;
 
+use Drupal\content_sync\ContentSyncManager;
 use Drupal\content_sync\Exporter\ContentExporterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfo;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\Core\Entity\ContentEntityType;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 
@@ -77,7 +77,7 @@ class ContentSingleExportForm extends FormBase {
     $entity_types = [];
     $entity_type_definitions = $this->entityTypeManager->getDefinitions();
     foreach ($entity_type_definitions as $entity_type => $definition) {
-      if ($definition instanceof ContentEntityType) {
+      if (ContentSyncManager::isSupportedEntityType($definition)) {
         $entity_types[$entity_type] = $definition->getLabel();
       }
     }
