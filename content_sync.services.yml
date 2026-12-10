@@ -46,7 +46,7 @@ services:
       arguments: ['@serializer', '@entity_type.manager']
   content_sync.manager:
       class: Drupal\content_sync\ContentSyncManager
-      arguments: ['@serializer', '@entity_type.manager','@content_sync.exporter', '@content_sync.importer']
+      arguments: ['@serializer', '@entity_type.manager','@content_sync.exporter', '@content_sync.importer', '@logger.content_sync']
   content_sync.normalizer.content_entity:
     class: Drupal\content_sync\Normalizer\ContentEntityNormalizer
     arguments: ['@entity_type.manager', '@entity_type.repository', '@entity_field.manager', '@entity_type.bundle.info', '@entity.repository', '@plugin.manager.sync_normalizer_decorator']

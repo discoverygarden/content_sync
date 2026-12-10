@@ -100,7 +100,7 @@ class ContentExportForm extends FormBase {
       $reflection = new \ReflectionClass($definition->getClass());
       if ($reflection->implementsInterface(ContentEntityInterface::class)) {
         if (!ContentSyncManager::isSupportedEntityType($definition)) {
-          ContentSyncManager::logUnsupportedEntityType($entity_type);
+          $this->contentSyncManager->logUnsupportedEntityType($entity_type);
           continue;
         }
         $entities = $this->entityTypeManager->getStorage($entity_type)

@@ -9,6 +9,7 @@ use Drupal\content_sync\Importer\ContentImporterInterface;
 use Drupal\Core\Entity\ContentEntityTypeInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Serializer\Serializer;
 
 class ContentSyncManager implements ContentSyncManagerInterface {
@@ -36,13 +37,21 @@ class ContentSyncManager implements ContentSyncManagerInterface {
   protected $contentImporter;
 
   /**
+   * The content_sync logger channel.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  protected LoggerInterface $logger;
+
+  /**
    * ContentSyncManager constructor.
    */
-  public function __construct(Serializer $serializer, EntityTypeManagerInterface $entity_type_manager, ContentExporterInterface $content_exporter, ContentImporterInterface $content_importer) {
+  public function __construct(Serializer $serializer, EntityTypeManagerInterface $entity_type_manager, ContentExporterInterface $content_exporter, ContentImporterInterface $content_importer, LoggerInterface $logger) {
     $this->serializer = $serializer;
     $this->entityTypeManager = $entity_type_manager;
     $this->contentExporter = $content_exporter;
     $this->contentImporter = $content_importer;
+    $this->logger = $logger;
   }
 
   /**
@@ -86,7 +95,7 @@ class ContentSyncManager implements ContentSyncManagerInterface {
       $decoded_entities[$file] = $decoded_entity;
     }
     foreach ($skipped as $entity_type_id) {
-      static::logUnsupportedEntityType($entity_type_id);
+      $this->logUnsupportedEntityType($entity_type_id);
     }
     if (!empty($decoded_entities)) {
       $resolver = new ImportQueueResolver();
@@ -143,16 +152,10 @@ class ContentSyncManager implements ContentSyncManagerInterface {
   }
 
   /**
-   * Logs that entities of the given type are being skipped.
-   *
-   * Callers should log each skipped entity type once per operation, not once
-   * per entity.
-   *
-   * @param string $entity_type_id
-   *   The ID of the skipped entity type.
+   * {@inheritdoc}
    */
-  public static function logUnsupportedEntityType(string $entity_type_id) : void {
-    \Drupal::logger('content_sync')->notice('Skipping entity type {entity_type}: it is not a content entity type with a "uuid" entity key.', [
+  public function logUnsupportedEntityType(string $entity_type_id) : void {
+    $this->logger->notice('Skipping entity type {entity_type}: it is not a content entity type with a "uuid" entity key.', [
       'entity_type' => $entity_type_id,
     ]);
   }
