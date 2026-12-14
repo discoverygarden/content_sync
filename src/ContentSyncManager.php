@@ -78,6 +78,7 @@ class ContentSyncManager implements ContentSyncManagerInterface {
   public function generateImportQueue($file_names, $directory) {
     $queue = [];
     $skipped = [];
+    $unknown = [];
     foreach ($file_names as $file) {
       $ids = explode('.', $file);
       list($entity_type_id, $bundle, $uuid) = $ids + ['', '', ''];
@@ -85,7 +86,12 @@ class ContentSyncManager implements ContentSyncManagerInterface {
       if (!file_exists($file_path) || !$this->isValidFilename($file)) {
         continue;
       }
-      if (!static::isSupportedEntityType($this->entityTypeManager->getDefinition($entity_type_id, FALSE))) {
+      $definition = $this->entityTypeManager->getDefinition($entity_type_id, FALSE);
+      if (!$definition) {
+        $unknown[$entity_type_id] = $entity_type_id;
+        continue;
+      }
+      if (!static::isSupportedEntityType($definition)) {
         $skipped[$entity_type_id] = $entity_type_id;
         continue;
       }
@@ -93,6 +99,11 @@ class ContentSyncManager implements ContentSyncManagerInterface {
       $format = $this->contentImporter->getFormat();
       $decoded_entity = $this->serializer->decode($content, $format);
       $decoded_entities[$file] = $decoded_entity;
+    }
+    foreach ($unknown as $entity_type_id) {
+      $this->logger->warning('Skipping entity type {entity_type}: it does not exist. The module providing it might not be enabled.', [
+        'entity_type' => $entity_type_id,
+      ]);
     }
     foreach ($skipped as $entity_type_id) {
       $this->logUnsupportedEntityType($entity_type_id);
