@@ -45,13 +45,26 @@ class ContentSyncManager implements ContentSyncManagerInterface {
 
   /**
    * ContentSyncManager constructor.
+   *
+   * @param \Symfony\Component\Serializer\Serializer $serializer
+   *   The serializer.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   The entity type manager.
+   * @param \Drupal\content_sync\Exporter\ContentExporterInterface $content_exporter
+   *   The content exporter.
+   * @param \Drupal\content_sync\Importer\ContentImporterInterface $content_importer
+   *   The content importer.
+   * @param \Psr\Log\LoggerInterface|null $logger
+   *   The content_sync logger channel. Optional, so that a container cached
+   *   before this argument was added, and subclasses that don't pass it, keep
+   *   working; falls back to the content_sync channel.
    */
-  public function __construct(Serializer $serializer, EntityTypeManagerInterface $entity_type_manager, ContentExporterInterface $content_exporter, ContentImporterInterface $content_importer, LoggerInterface $logger) {
+  public function __construct(Serializer $serializer, EntityTypeManagerInterface $entity_type_manager, ContentExporterInterface $content_exporter, ContentImporterInterface $content_importer, ?LoggerInterface $logger = NULL) {
     $this->serializer = $serializer;
     $this->entityTypeManager = $entity_type_manager;
     $this->contentExporter = $content_exporter;
     $this->contentImporter = $content_importer;
-    $this->logger = $logger;
+    $this->logger = $logger ?? \Drupal::logger('content_sync');
   }
 
   /**
