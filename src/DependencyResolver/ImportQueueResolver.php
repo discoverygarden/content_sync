@@ -2,6 +2,7 @@
 
 namespace Drupal\content_sync\DependencyResolver;
 
+use Drupal\content_sync\Content\ContentDatabaseStorage;
 use Drupal\content_sync\ContentSyncManagerInterface;
 use Drupal\Core\Serialization\Yaml;
 
@@ -101,8 +102,10 @@ class ImportQueueResolver implements ContentSyncResolverInterface {
    * @return bool
    */
   protected function entityExists($identifier) {
-    return (bool) \Drupal::database()->queryRange('SELECT 1 FROM {cs_db_snapshot} WHERE name = :name', 0, 1, [
-      ':name' => $identifier])->fetchField();
+    return (bool) \Drupal::database()->queryRange('SELECT 1 FROM {cs_db_snapshot} WHERE collection = :collection AND name = :name', 0, 1, [
+      ':collection' => ContentDatabaseStorage::collectionFromName($identifier),
+      ':name' => $identifier,
+    ])->fetchField();
   }
 
   /**
