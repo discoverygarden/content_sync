@@ -136,8 +136,7 @@ class ContentEntityNormalizer extends BaseContentEntityNormalizer {
     if (!empty($referenced_entities)) {
       $dependencies = [];
       foreach ($referenced_entities as $entity) {
-        $reflection = new \ReflectionClass($entity);
-        if ($reflection->implementsInterface(ContentEntityInterface::class)) {
+        if ($entity instanceof ContentEntityInterface && ContentSyncManager::isSupportedEntityType($entity->getEntityType())) {
           $ids = [
             $entity->getEntityTypeId(),
             $entity->bundle(),
